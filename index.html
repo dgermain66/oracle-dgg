@@ -50,6 +50,12 @@ footer{margin-top:26px;font-size:12px;opacity:.65;line-height:1.5;text-align:cen
 .opt.on{border-color:var(--gold);background:rgba(217,163,91,.25);color:#fff}
 .lbl{display:block;margin-top:16px;font-size:14px;letter-spacing:1px;color:var(--gold)}
 #dob{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(217,163,91,.35);background:rgba(0,0,0,.25);color:var(--ink);font-family:inherit;font-size:16px;margin-top:6px}
+.lock{margin-top:22px;border:1px solid var(--gold);border-radius:16px;padding:16px;background:linear-gradient(180deg,rgba(217,163,91,.14),rgba(217,163,91,.04))}
+.lock h3{margin:0 0 6px;font-size:14px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.lock p{font-size:15px;line-height:1.5;margin:8px 0}
+.devid{font-family:monospace;font-size:22px;letter-spacing:3px;text-align:center;padding:12px;border:1px dashed var(--gold);border-radius:12px;color:var(--gold2);background:rgba(0,0,0,.3);margin:8px 0;user-select:all}
+.codein{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(217,163,91,.5);background:rgba(0,0,0,.3);color:var(--gold2);font-family:monospace;font-size:22px;letter-spacing:4px;text-align:center;text-transform:uppercase;margin-top:6px}
+a.btn{display:block;text-align:center;text-decoration:none}
 </style>
 </head>
 <body>
@@ -235,7 +241,34 @@ el("daily").addEventListener("click",function(){
 el("back1").addEventListener("click",function(){show("home");});
 el("again").addEventListener("click",function(){show("home");});
 
-function renderResult(draw,theme,question,label,daily){
+var KEYDEV="oracle_dgg_dev", KEYUNL="oracle_dgg_key", DIF=1048576;
+function h53(str){var h1=0xdeadbeef^0,h2=0x41c6ce57^0;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+function getDev(){try{var d=localStorage.getItem(KEYDEV);if(d)return d;}catch(e){}
+var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var buf=new Uint8Array(8);crypto.getRandomValues(buf);var s="DGG-";for(var i=0;i<8;i++){if(i===4)s+="-";s+=a.charAt(buf[i]%32);}
+try{localStorage.setItem(KEYDEV,s);}catch(e){}return s;}
+var DEV=getDev();
+function isUnlocked(){try{var k=JSON.parse(localStorage.getItem(KEYUNL)||"null");if(!k)return false;if(k.d!==DEV)return false;return (h53(k.d+"|"+k.c)%DIF)===0;}catch(e){return false;}}
+function firstSent(s){var i=s.indexOf(". ");return i>0?s.slice(0,i+1):s;}
+function payHTML(){
+ return '<h3>✦ Débloquer la lecture détaillée</h3>'+
+ '<p class="lead"><b>Prix : 100 goud</b> — payé une seule fois. Pas d\'abonnement, rien ne se renouvelle.</p>'+
+ '<p class="lead">1. Envoyez 100 goud à :<br><b>MonCash : 3994-7674</b><br><b>NatCash : 3551-9867</b></p>'+
+ '<p class="lead">2. Sur WhatsApp au <b>3551-9867</b>, envoyez la capture du paiement avec cet identifiant :</p>'+
+ '<div class="devid" id="devid">'+esc(DEV)+'</div>'+
+ '<p class="small">Cet identifiant est propre à ce téléphone. Le code que vous recevrez ne marchera que sur cet appareil.</p>'+
+ '<a class="btn wa" target="_blank" href="https://wa.me/50935519867?text='+encodeURIComponent("Bonjour, je veux débloquer la lecture détaillée de l'Oracle DGG (100 goud). Identifiant appareil : "+DEV)+'">Écrire sur WhatsApp →</a>'+
+ '<p class="lead">3. Vous recevez un code de 8 lettres. Entrez-le ici :</p>'+
+ '<input id="codein" class="codein" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters">'+
+ '<button class="btn primary" id="val">Valider mon code</button>'+
+ '<p class="small" id="cmsg"></p>';
+}
+function tryCode(){var inp=el("codein");if(!inp)return;var c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");var msg=el("cmsg");
+ if(c.length!==8){msg.textContent="Entrez le code complet : 8 lettres ou chiffres.";return;}
+ if((h53(DEV+"|"+c)%DIF)!==0){msg.textContent="Code refusé. Vérifiez les lettres, ou redemandez le code sur WhatsApp.";return;}
+ try{localStorage.setItem(KEYUNL,JSON.stringify({d:DEV,c:c}));}catch(e){}
+ renderResult(state.lastDraw,state.lastTheme,state.lastQ,state.lastLabel,state.lastDaily,true);}
+
+function renderResult(draw,theme,question,label,daily,silent){
   var t=THEMES[theme];
   var h="";
   h+="<div class=\"tag\">"+esc(label?label:t.label)+"</div>";
@@ -251,20 +284,40 @@ function renderResult(draw,theme,question,label,daily){
     h+="<div class=\"rc\"><div class=\"num\">"+c.n+"</div><div class=\"nm\">"+c.name+"</div><div class=\"or\">"+(r?"renversée":"à l'endroit")+"</div></div>";
   }
   h+="</div>";
-  for(var j=0;j<3;j++){
-    var c2=draw[j].c, r2=draw[j].rev;
-    h+="<div class=\"block\"><h3>"+LABELS[j]+"</h3><div class=\"cn\">"+c2.name+(r2?" — renversée":"")+"</div><p>"+(r2?c2.rev:c2.up)+"</p></div>";
-  }
   var p=draw[0].c, m=draw[1].c, f=draw[2].c;
-  h+="<div class=\"block\"><h3>En résumé</h3><p>Lues ensemble, ces trois cartes racontent une histoire : "+p.name+" montre d'où vous venez, "+m.name+" ce que vous vivez en ce moment, et "+f.name+" la direction qui s'annonce. Rien n'est écrit d'avance : ces cartes éclairent, elles ne décident pas à votre place.</p></div>";
-  h+="<div class=\"block\"><h3>Le conseil des cartes</h3><p>"+f.adv+"</p></div>";
-  var num=((p.n+m.n+f.n)%9)+1;
-  h+="<p class=\"small\">Votre chiffre du jour : <b>"+num+"</b></p>";
+  var unlocked=isUnlocked();
+  if(unlocked){
+    for(var j=0;j<3;j++){
+      var c2=draw[j].c, r2=draw[j].rev;
+      h+="<div class=\"block\"><h3>"+LABELS[j]+"</h3><div class=\"cn\">"+c2.name+(r2?" — renversée":"")+"</div><p>"+(r2?c2.rev:c2.up)+"</p></div>";
+    }
+    h+="<div class=\"block\"><h3>En résumé</h3><p>Lues ensemble, ces trois cartes racontent une histoire : "+p.name+" montre d'où vous venez, "+m.name+" ce que vous vivez en ce moment, et "+f.name+" la direction qui s'annonce. Rien n'est écrit d'avance : ces cartes éclairent, elles ne décident pas à votre place.</p></div>";
+    h+="<div class=\"block\"><h3>Vos trois conseils</h3><p>1. "+p.adv+"<br>2. "+m.adv+"<br>3. "+f.adv+"</p></div>";
+    h+="<div class=\"block\"><h3>Le conseil des cartes</h3><p>"+f.adv+"</p></div>";
+    var num=((p.n+m.n+f.n)%9)+1;
+    h+="<p class=\"small\">Votre chiffre du jour : <b>"+num+"</b></p>";
+    h+='<p class="small">✦ Lecture détaillée déverrouillée sur cet appareil. Merci de votre confiance.</p>';
+  } else {
+    for(var j2=0;j2<3;j2++){
+      var c3=draw[j2].c, r3=draw[j2].rev;
+      h+="<div class=\"block\"><h3>"+LABELS[j2]+"</h3><div class=\"cn\">"+c3.name+(r3?" — renversée":"")+"</div><p>"+firstSent(r3?c3.rev:c3.up)+"</p></div>";
+    }
+    h+='<div class="lock" id="lock"><h3>✦ La lecture détaillée est prête</h3>'+
+      '<p>Les trois cartes ont parlé. La lecture complète — chaque carte expliquée en entier, les trois conseils, le résumé et votre chiffre — vous attend pour <b>100 goud</b>.</p>'+
+      '<p class="small">Paiement unique. Pas d\'abonnement, rien ne se renouvelle.</p>'+
+      '<button class="btn primary" id="ub">Débloquer la lecture détaillée — 100 goud</button></div>';
+  }
   el("resbody").innerHTML=h;
-  state.last=draw;
-  saveHistory(draw,theme,question);
+  state.lastDraw=draw; state.lastTheme=theme; state.lastQ=question; state.lastLabel=label; state.lastDaily=daily; state.last=draw;
+  if(!silent) saveHistory(draw,theme,question);
   show("res");
 }
+
+el("resbody").addEventListener("click",function(e){
+  if(e.target && e.target.id==="ub"){ var lk=el("lock"); if(lk) lk.innerHTML=payHTML(); }
+  else if(e.target && e.target.id==="val"){ tryCode(); }
+});
+el("resbody").addEventListener("keydown",function(e){ if(e.target && e.target.id==="codein" && e.key==="Enter") tryCode(); });
 
 function saveHistory(draw,theme,question){
   try{
