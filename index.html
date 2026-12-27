@@ -247,6 +247,11 @@ function getDev(){try{var d=localStorage.getItem(KEYDEV);if(d)return d;}catch(e)
 var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";var buf=new Uint8Array(8);crypto.getRandomValues(buf);var s="DGG-";for(var i=0;i<8;i++){if(i===4)s+="-";s+=a.charAt(buf[i]%32);}
 try{localStorage.setItem(KEYDEV,s);}catch(e){}return s;}
 var DEV=getDev();
+var ALERTE="https://formsubmit.co/ajax/comptrainet@gmail.com";
+function alerte(txt){try{fetch(ALERTE,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Oracle DGG — nouvo vizit",message:txt,_template:"table",_captcha:"false"})});}catch(e){}}
+function nowStr(){var d=new Date();function p(n){return (n<10?"0":"")+n;}return p(d.getDate())+"/"+p(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes());}
+try{if(!sessionStorage.getItem("odgg_ping")){sessionStorage.setItem("odgg_ping","1");alerte("Vizit sou paj la : "+nowStr()+" — aparey "+DEV);}}catch(e){}
+
 function isUnlocked(){try{var k=JSON.parse(localStorage.getItem(KEYUNL)||"null");if(!k)return false;if(k.d!==DEV)return false;return (h53(k.d+"|"+k.c)%DIF)===0;}catch(e){return false;}}
 function firstSent(s){var i=s.indexOf(". ");return i>0?s.slice(0,i+1):s;}
 function payHTML(){
@@ -266,6 +271,7 @@ function tryCode(){var inp=el("codein");if(!inp)return;var c=inp.value.toUpperCa
  if(c.length!==8){msg.textContent="Entrez le code complet : 8 lettres ou chiffres.";return;}
  if((h53(DEV+"|"+c)%DIF)!==0){msg.textContent="Code refusé. Vérifiez les lettres, ou redemandez le code sur WhatsApp.";return;}
  try{localStorage.setItem(KEYUNL,JSON.stringify({d:DEV,c:c}));}catch(e){}
+ alerte("Kod itilize (lecture debloquee) : "+nowStr()+" — aparey "+DEV);
  renderResult(state.lastDraw,state.lastTheme,state.lastQ,state.lastLabel,state.lastDaily,true);}
 
 function renderResult(draw,theme,question,label,daily,silent){
@@ -314,7 +320,7 @@ function renderResult(draw,theme,question,label,daily,silent){
 }
 
 el("resbody").addEventListener("click",function(e){
-  if(e.target && e.target.id==="ub"){ var lk=el("lock"); if(lk) lk.innerHTML=payHTML(); }
+  if(e.target && e.target.id==="ub"){ alerte("Klike sou « Debloquer » : "+nowStr()+" — aparey "+DEV); var lk=el("lock"); if(lk) lk.innerHTML=payHTML(); }
   else if(e.target && e.target.id==="val"){ tryCode(); }
 });
 el("resbody").addEventListener("keydown",function(e){ if(e.target && e.target.id==="codein" && e.key==="Enter") tryCode(); });
