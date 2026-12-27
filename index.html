@@ -48,6 +48,8 @@ footer{margin-top:26px;font-size:12px;opacity:.65;line-height:1.5;text-align:cen
 .q h3{font-size:15px;letter-spacing:1px;color:var(--gold);margin:0 0 8px}
 .opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:6px 0;border-radius:12px;border:1px solid rgba(217,163,91,.3);background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer}
 .opt.on{border-color:var(--gold);background:rgba(217,163,91,.25);color:#fff}
+.lbl{display:block;margin-top:16px;font-size:14px;letter-spacing:1px;color:var(--gold)}
+#dob{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(217,163,91,.35);background:rgba(0,0,0,.25);color:var(--ink);font-family:inherit;font-size:16px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -67,13 +69,15 @@ footer{margin-top:26px;font-size:12px;opacity:.65;line-height:1.5;text-align:cen
     <div class="theme on" data-t="avenir">✦ Avenir</div>
   </div>
   <textarea id="q" maxlength="200" placeholder="Votre question (facultatif) : ex. Est-ce que mon projet va aboutir ?"></textarea>
+  <label class="lbl" for="dob">Votre date de naissance</label>
+  <input type="date" id="dob">
   <button class="btn primary" id="go">Continuer →</button>
   <button class="btn" id="daily">Tirage du jour</button>
   <div class="hist" id="hist"></div>
 </section>
 
 <section id="quiz" hidden>
-  <h2>2. Votre situation</h2>
+  <h2 id="qh">2. Votre situation</h2>
   <p class="lead">Trois questions rapides : vos réponses orientent la lecture des cartes.</p>
   <div id="qbox"></div>
   <button class="btn primary" id="go2">Tirer mes 3 cartes</button>
@@ -132,9 +136,10 @@ sante:{label:"Santé et équilibre",intro:"Le tarot ne remplace pas un médecin 
 avenir:{label:"Avenir général",intro:"Le tarot regarde où vous en êtes et la direction qui s'ouvre devant vous."}
 };
 var LABELS=["Ce qui vous amène","Là où vous êtes maintenant","Ce qui s'annonce"];
-var state={theme:"avenir",picked:[],pool:[],qa:[null,null,null],answers:null};
-var QUIZ={"amour":[{"q":"Votre situation aujourd'hui","o":["Célibataire, je cherche quelqu'un","En couple","Séparé(e) récemment","C'est compliqué avec quelqu'un"]},{"q":"Depuis combien de temps ?","o":["Moins de 3 mois","3 à 12 mois","Plus d'un an"]},{"q":"Qu'est-ce qui vous pèse le plus ?","o":["L'incertitude","La communication","La confiance","La distance"]}],"argent":[{"q":"Votre situation","o":["Je cherche du travail","J'ai un travail","J'ai un petit commerce","Je veux lancer un projet"]},{"q":"Ce mois-ci, l'argent…","o":["Ça va","C'est juste","C'est difficile"]},{"q":"Qu'est-ce qui bloque le plus ?","o":["Je ne sais pas par où commencer","J'ai peur de perdre","Il me manque un appui","Je remets toujours à plus tard"]}],"sante":[{"q":"Comment vous sentez-vous ces jours-ci ?","o":["Fatigué(e)","Stressé(e)","Mieux","Pas bien"]},{"q":"Depuis combien de temps ?","o":["Quelques jours","Quelques semaines","Des mois"]},{"q":"Qu'est-ce qui vous aiderait le plus ?","o":["Du repos","De l'aide","Un changement"]}],"avenir":[{"q":"Où en êtes-vous ?","o":["J'attends une réponse","Je dois choisir","Je veux changer de vie","Tout est flou"]},{"q":"Dans quel domaine ?","o":["Études","Travail","Famille","Autre"]},{"q":"Qu'est-ce qui vous retient ?","o":["La peur","L'argent","Les autres","Je ne sais pas"]}]};
-var LECON={"amour":{"L'incertitude":"Quand tout est incertain, les cartes disent s'il faut attendre un signe ou provoquer la conversation.","La communication":"Quand la communication bloque, une phrase simple vaut mieux qu'une longue dispute.","La confiance":"Sur la confiance, les cartes disent ce qui doit être vérifié et ce qui peut être pardonné.","La distance":"La distance demande une décision : rapprocher, ou accepter que le lien change de forme."},"argent":{"Je ne sais pas par où commencer":"Quand on ne sait pas par où commencer, la première carte montre le premier pas, un seul.","J'ai peur de perdre":"La peur de perdre pousse à ne rien faire ; la carte du milieu dit si le moment est bon ou s'il faut attendre.","Il me manque un appui":"Cherchez l'appui dans la troisième carte : une personne, un lieu, une occasion.","Je remets toujours à plus tard":"Celui qui remet à plus tard a déjà la réponse ; la carte dit ce qui serait perdu d'attendre encore."},"sante":{"Du repos":"Le repos dont vous avez besoin doit être pris, pas négocié.","De l'aide":"Demander de l'aide n'est pas un échec : la carte indique vers qui vous tourner.","Un changement":"Le changement que vous sentez venir est déjà là ; les cartes disent par quoi commencer doucement."},"avenir":{"La peur":"La peur est réelle, mais elle ne décide pas : la carte de l'avenir montre la porte.","L'argent":"L'argent est un obstacle, pas une fin : la carte dit si c'est l'argent ou la manière de le demander qui bloque.","Les autres":"L'avis des autres compte, mais pas plus que votre vie : la carte dit qui écouter et qui laisser parler.","Je ne sais pas":"Ne pas savoir est un point de départ : le tirage va nommer ce que vous savez déjà."}};
+var state={theme:"avenir",picked:[],pool:[],qa:[null,null,null],qlabel:[null,null,null],answers:null,sign:0,signName:"",answerR:""};
+var SIGNS=[{"n":"Bélier"},{"n":"Taureau"},{"n":"Gémeaux"},{"n":"Cancer"},{"n":"Lion"},{"n":"Vierge"},{"n":"Balance"},{"n":"Scorpion"},{"n":"Sagittaire"},{"n":"Capricorne"},{"n":"Verseau"},{"n":"Poissons"}];
+var SIGNQ={"0":[{"q":"Quand vous voulez quelque chose, vous…","o":["Y allez tout de suite","Attendez un signe","Demandez conseil","Laissez tomber"]},{"q":"Ce qui vous énerve le plus :","o":["Attendre","Qu'on vous freine","Qu'on vous mente","Qu'on vous oublie"]},{"q":"Sur quoi voulez-vous que les cartes répondent ?","o":[{"t":"Mon impatience","r":"Votre feu est une force : les cartes disent où le poser sans brûler ce que vous aimez."},{"t":"Ma colère","r":"La colère montre où vous avez mal : les cartes disent ce qui mérite une réponse et ce qui mérite d'être laissé."},{"t":"Mon courage","r":"Votre courage est réel : les cartes disent quel pas oser maintenant."},{"t":"Ma solitude","r":"Vous savez faire seul : les cartes disent qui laisser enfin entrer."}]}],"1":[{"q":"Qu'est-ce qui compte le plus pour vous en ce moment ?","o":["La sécurité","L'amour stable","Mon projet","Mon confort"]},{"q":"Face à un changement, vous…","o":["Attendez de voir","Vous adaptez lentement","Refusez","Vous y allez quand même"]},{"q":"Ce que vous voulez savoir :","o":[{"t":"Si ça va tenir","r":"Vous voulez savoir si ce que vous construisez va tenir : les cartes parlent de solidité."},{"t":"Si ça vaut la peine","r":"Vous demandez si l'effort en vaut la peine : les cartes montrent ce qui pousse."},{"t":"Si je dois lâcher","r":"Vous pensez à lâcher : les cartes disent ce qui est déjà fini et ce qui reste."},{"t":"Comment avancer","r":"Vous voulez avancer sans tout casser : les cartes indiquent le rythme juste."}]}],"2":[{"q":"En ce moment, vous avez…","o":["Trop de pensées","Une décision à prendre","Envie de parler","Besoin de silence"]},{"q":"Vous changez d'avis…","o":["Souvent","Parfois","Jamais","Quand on m'explique"]},{"q":"Ce qui vous tracasse :","o":[{"t":"Je tourne en rond","r":"Vous tournez en rond dans votre tête : les cartes disent par où sortir."},{"t":"Je dois choisir","r":"Deux chemins se ressemblent : les cartes éclairent le choix."},{"t":"On me comprend mal","r":"Vous parlez et l'autre entend autre chose : les cartes disent quoi dire autrement."},{"t":"J'ai besoin de mouvement","r":"Le mouvement vous manque : les cartes disent où aller bouger."}]}],"3":[{"q":"Votre cœur penche vers…","o":["Ma famille","Un souvenir","Quelqu'un","Mon foyer"]},{"q":"Quand vous êtes blessé(e), vous…","o":["Vous retirez","Pleurez","Boudez","Pardonnez vite"]},{"q":"Ce que vous voulez savoir :","o":[{"t":"Si on m'aime vraiment","r":"Vous voulez savoir si l'on vous aime vraiment : les cartes parlent de ce qui est vrai."},{"t":"Si je dois revenir","r":"Vous pensez à revenir vers quelqu'un : les cartes disent si le seuil est ouvert."},{"t":"Comment me protéger","r":"Vous voulez vous protéger : les cartes disent quelle limite poser."},{"t":"Si je peux lâcher le passé","r":"Le passé tient encore : les cartes disent ce qui peut se déposer."}]}],"4":[{"q":"Vous voulez briller…","o":["Pour être vu","Pour moi-même","Pour les miens","Je ne sais plus"]},{"q":"Vous supportez mal…","o":["Qu'on m'ignore","Qu'on me commande","Qu'on doute de moi","La routine"]},{"q":"Ce que vous voulez savoir :","o":[{"t":"Si on me reconnaît","r":"Vous voulez être reconnu(e) : les cartes disent où votre valeur est déjà vue."},{"t":"Si je mérite mieux","r":"Vous demandez si vous méritez mieux : les cartes répondent sans vous flatter."},{"t":"Comment retrouver ma fierté","r":"La fierté peut revenir : les cartes disent par où."},{"t":"Si je peux être aimé sans briller","r":"On vous aime aussi quand vous n'êtes pas au centre : les cartes le montrent."}]}],"5":[{"q":"Votre esprit est occupé par…","o":["Les détails","Le travail","Un souci","Un tri à faire"]},{"q":"Vous jugez…","o":["Vous-même d'abord","Les autres","Les faits","Rien du tout"]},{"q":"Ce qui vous préoccupe :","o":[{"t":"Je critique trop","r":"La critique vous ronge : les cartes disent ce qui mérite vraiment d'être corrigé."},{"t":"Je n'ose pas","r":"Vous voyez ce qu'il faut faire, mais vous n'osez pas : les cartes disent le premier pas."},{"t":"Je veux de l'ordre","r":"Vous voulez de l'ordre : les cartes disent par quoi commencer."},{"t":"On ne m'apprécie pas assez","r":"Vous vous donnez beaucoup : les cartes disent ce qui vous revient."}]}]};
+function signOf(m,d){var k=m*100+d;if(k>=321&&k<=419)return 0;if(k>=420&&k<=520)return 1;if(k>=521&&k<=620)return 2;if(k>=621&&k<=722)return 3;if(k>=723&&k<=822)return 4;if(k>=823&&k<=922)return 5;if(k>=923&&k<=1022)return 6;if(k>=1023&&k<=1121)return 7;if(k>=1122&&k<=1221)return 8;if(k>=1222||k<=119)return 9;if(k>=120&&k<=218)return 10;return 11;}
 
 function el(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -146,11 +151,11 @@ function show(id){var s=["home","quiz","pick","res"];for(var i=0;i<s.length;i++)
 
 
 function buildQuiz(){
-  var qs=QUIZ[state.theme]; state.qa=[null,null,null];
+  var qs=SIGNQ[state.sign]; state.qa=[null,null,null]; state.qlabel=[null,null,null]; state.answerR="";
   var out='';
   for(var i=0;i<qs.length;i++){
     out+='<div class="q"><h3>'+(i+1)+'. '+qs[i].q+'</h3>';
-    for(var j=0;j<qs[i].o.length;j++) out+='<button class="opt" data-i="'+i+'" data-j="'+j+'">'+qs[i].o[j]+'</button>';
+    for(var j=0;j<qs[i].o.length;j++){ var op=qs[i].o[j]; var lb=(typeof op==='string')?op:op.t; out+='<button class="opt" data-i="'+i+'" data-j="'+j+'">'+lb+'</button>'; }
     out+='</div>';
   }
   el("qbox").innerHTML=out;
@@ -160,6 +165,9 @@ el("qbox").addEventListener("click",function(e){
   var b=e.target; if(!b.classList.contains("opt")) return;
   var i=parseInt(b.getAttribute("data-i"),10), j=parseInt(b.getAttribute("data-j"),10);
   state.qa[i]=j;
+  var op=SIGNQ[state.sign][i].o[j];
+  state.qlabel[i]=(typeof op==='string')?op:op.t;
+  if(i===2 && typeof op==='object') state.answerR=op.r;
   var sib=el("qbox").querySelectorAll('.opt[data-i="'+i+'"]');
   for(var k=0;k<sib.length;k++) sib[k].classList.remove("on");
   b.classList.add("on");
@@ -167,12 +175,17 @@ el("qbox").addEventListener("click",function(e){
   if(ok){ el("go2").disabled=false; el("go2").style.opacity=1; }
 });
 el("go2").addEventListener("click",function(){
-  var qs=QUIZ[state.theme]; state.answers=[];
-  for(var i=0;i<3;i++) state.answers.push(qs[i].o[state.qa[i]]);
+  state.answers=state.qlabel.slice();
   startPick();
 });
 el("back0").addEventListener("click",function(){ show("home"); });
-el("go").addEventListener("click",function(){ buildQuiz(); show("quiz"); });
+el("go").addEventListener("click",function(){
+  var v=el("dob").value;
+  if(!v){ alert("Entrez votre date de naissance pour continuer."); return; }
+  var pp=v.split("-"); var mm=parseInt(pp[1],10), dd=parseInt(pp[2],10);
+  state.sign=signOf(mm,dd); state.signName=SIGNS[state.sign].n;
+  buildQuiz(); el("qh").textContent="2. Votre situation — "+state.signName; show("quiz");
+});
 
 el("themes").addEventListener("click",function(e){
   var d=e.target.closest?e.target.closest(".theme"):null; if(!d) return;
@@ -229,9 +242,8 @@ function renderResult(draw,theme,question,label,daily){
   if(question) h+="<p class=\"lead\">Votre question : « "+esc(question)+" »</p>";
   h+="<p class=\"lead\">"+t.intro+"</p>";
   if(state.answers && state.answers.length===3){
-    h+='<p class="lead"><b>Votre situation :</b> '+esc(state.answers.join(" ; "))+".</p>";
-    var lc=LECON[theme] ? LECON[theme][state.answers[2]] : "";
-    if(lc) h+='<p class="lead">'+esc(lc)+'</p>';
+    h+='<p class="lead"><b>Signe : '+esc(state.signName)+'</b> — <b>votre situation :</b> '+esc(state.answers.join(" ; "))+".</p>";
+    if(state.answerR) h+='<p class="lead">'+esc(state.answerR)+'</p>';
   }
   h+="<div class=\"res-cards\">";
   for(var i=0;i<3;i++){
