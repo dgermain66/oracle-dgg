@@ -43,6 +43,11 @@ textarea{width:100%;min-height:66px;border-radius:14px;border:1px solid rgba(217
 footer{margin-top:26px;font-size:12px;opacity:.65;line-height:1.5;text-align:center}
 .small{font-size:13px;opacity:.8}
 .linkbtn{background:none;border:0;color:var(--gold);text-decoration:underline;font-family:inherit;font-size:15px;cursor:pointer;padding:0;margin-top:14px}
+
+.q{margin:14px 0}
+.q h3{font-size:15px;letter-spacing:1px;color:var(--gold);margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:6px 0;border-radius:12px;border:1px solid rgba(217,163,91,.3);background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer}
+.opt.on{border-color:var(--gold);background:rgba(217,163,91,.25);color:#fff}
 </style>
 </head>
 <body>
@@ -62,13 +67,21 @@ footer{margin-top:26px;font-size:12px;opacity:.65;line-height:1.5;text-align:cen
     <div class="theme on" data-t="avenir">✦ Avenir</div>
   </div>
   <textarea id="q" maxlength="200" placeholder="Votre question (facultatif) : ex. Est-ce que mon projet va aboutir ?"></textarea>
-  <button class="btn primary" id="go">Tirer mes 3 cartes</button>
+  <button class="btn primary" id="go">Continuer →</button>
   <button class="btn" id="daily">Tirage du jour</button>
   <div class="hist" id="hist"></div>
 </section>
 
+<section id="quiz" hidden>
+  <h2>2. Votre situation</h2>
+  <p class="lead">Trois questions rapides : vos réponses orientent la lecture des cartes.</p>
+  <div id="qbox"></div>
+  <button class="btn primary" id="go2">Tirer mes 3 cartes</button>
+  <button class="linkbtn" id="back0">← Revenir</button>
+</section>
+
 <section id="pick" hidden>
-  <h2>2. Choisissez trois cartes</h2>
+  <h2>3. Choisissez trois cartes</h2>
   <p class="lead">Respirez, pensez à votre question, puis touchez les cartes qui vous attirent.</p>
   <div class="cards" id="cards"></div>
   <div class="count" id="count">0 / 3</div>
@@ -119,7 +132,9 @@ sante:{label:"Santé et équilibre",intro:"Le tarot ne remplace pas un médecin 
 avenir:{label:"Avenir général",intro:"Le tarot regarde où vous en êtes et la direction qui s'ouvre devant vous."}
 };
 var LABELS=["Ce qui vous amène","Là où vous êtes maintenant","Ce qui s'annonce"];
-var state={theme:"avenir",picked:[],pool:[]};
+var state={theme:"avenir",picked:[],pool:[],qa:[null,null,null],answers:null};
+var QUIZ={"amour":[{"q":"Votre situation aujourd'hui","o":["Célibataire, je cherche quelqu'un","En couple","Séparé(e) récemment","C'est compliqué avec quelqu'un"]},{"q":"Depuis combien de temps ?","o":["Moins de 3 mois","3 à 12 mois","Plus d'un an"]},{"q":"Qu'est-ce qui vous pèse le plus ?","o":["L'incertitude","La communication","La confiance","La distance"]}],"argent":[{"q":"Votre situation","o":["Je cherche du travail","J'ai un travail","J'ai un petit commerce","Je veux lancer un projet"]},{"q":"Ce mois-ci, l'argent…","o":["Ça va","C'est juste","C'est difficile"]},{"q":"Qu'est-ce qui bloque le plus ?","o":["Je ne sais pas par où commencer","J'ai peur de perdre","Il me manque un appui","Je remets toujours à plus tard"]}],"sante":[{"q":"Comment vous sentez-vous ces jours-ci ?","o":["Fatigué(e)","Stressé(e)","Mieux","Pas bien"]},{"q":"Depuis combien de temps ?","o":["Quelques jours","Quelques semaines","Des mois"]},{"q":"Qu'est-ce qui vous aiderait le plus ?","o":["Du repos","De l'aide","Un changement"]}],"avenir":[{"q":"Où en êtes-vous ?","o":["J'attends une réponse","Je dois choisir","Je veux changer de vie","Tout est flou"]},{"q":"Dans quel domaine ?","o":["Études","Travail","Famille","Autre"]},{"q":"Qu'est-ce qui vous retient ?","o":["La peur","L'argent","Les autres","Je ne sais pas"]}]};
+var LECON={"amour":{"L'incertitude":"Quand tout est incertain, les cartes disent s'il faut attendre un signe ou provoquer la conversation.","La communication":"Quand la communication bloque, une phrase simple vaut mieux qu'une longue dispute.","La confiance":"Sur la confiance, les cartes disent ce qui doit être vérifié et ce qui peut être pardonné.","La distance":"La distance demande une décision : rapprocher, ou accepter que le lien change de forme."},"argent":{"Je ne sais pas par où commencer":"Quand on ne sait pas par où commencer, la première carte montre le premier pas, un seul.","J'ai peur de perdre":"La peur de perdre pousse à ne rien faire ; la carte du milieu dit si le moment est bon ou s'il faut attendre.","Il me manque un appui":"Cherchez l'appui dans la troisième carte : une personne, un lieu, une occasion.","Je remets toujours à plus tard":"Celui qui remet à plus tard a déjà la réponse ; la carte dit ce qui serait perdu d'attendre encore."},"sante":{"Du repos":"Le repos dont vous avez besoin doit être pris, pas négocié.","De l'aide":"Demander de l'aide n'est pas un échec : la carte indique vers qui vous tourner.","Un changement":"Le changement que vous sentez venir est déjà là ; les cartes disent par quoi commencer doucement."},"avenir":{"La peur":"La peur est réelle, mais elle ne décide pas : la carte de l'avenir montre la porte.","L'argent":"L'argent est un obstacle, pas une fin : la carte dit si c'est l'argent ou la manière de le demander qui bloque.","Les autres":"L'avis des autres compte, mais pas plus que votre vie : la carte dit qui écouter et qui laisser parler.","Je ne sais pas":"Ne pas savoir est un point de départ : le tirage va nommer ce que vous savez déjà."}};
 
 function el(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -127,15 +142,45 @@ function randInt(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[
 function shuffleWith(arr,rng){for(var i=arr.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
 function shuffle(arr){return shuffleWith(arr,function(){return randInt(1000000)/1000000;});}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
-function show(id){var s=["home","pick","res"];for(var i=0;i<s.length;i++){el(s[i]).hidden=(s[i]!==id);}window.scrollTo(0,0);}
+function show(id){var s=["home","quiz","pick","res"];for(var i=0;i<s.length;i++){el(s[i]).hidden=(s[i]!==id);}window.scrollTo(0,0);}
+
+
+function buildQuiz(){
+  var qs=QUIZ[state.theme]; state.qa=[null,null,null];
+  var out='';
+  for(var i=0;i<qs.length;i++){
+    out+='<div class="q"><h3>'+(i+1)+'. '+qs[i].q+'</h3>';
+    for(var j=0;j<qs[i].o.length;j++) out+='<button class="opt" data-i="'+i+'" data-j="'+j+'">'+qs[i].o[j]+'</button>';
+    out+='</div>';
+  }
+  el("qbox").innerHTML=out;
+  el("go2").disabled=true; el("go2").style.opacity=.45;
+}
+el("qbox").addEventListener("click",function(e){
+  var b=e.target; if(!b.classList.contains("opt")) return;
+  var i=parseInt(b.getAttribute("data-i"),10), j=parseInt(b.getAttribute("data-j"),10);
+  state.qa[i]=j;
+  var sib=el("qbox").querySelectorAll('.opt[data-i="'+i+'"]');
+  for(var k=0;k<sib.length;k++) sib[k].classList.remove("on");
+  b.classList.add("on");
+  var ok=true; for(var q=0;q<3;q++){ if(state.qa[q]===null) ok=false; }
+  if(ok){ el("go2").disabled=false; el("go2").style.opacity=1; }
+});
+el("go2").addEventListener("click",function(){
+  var qs=QUIZ[state.theme]; state.answers=[];
+  for(var i=0;i<3;i++) state.answers.push(qs[i].o[state.qa[i]]);
+  startPick();
+});
+el("back0").addEventListener("click",function(){ show("home"); });
+el("go").addEventListener("click",function(){ buildQuiz(); show("quiz"); });
 
 el("themes").addEventListener("click",function(e){
   var d=e.target.closest?e.target.closest(".theme"):null; if(!d) return;
   var all=document.querySelectorAll(".theme"); for(var i=0;i<all.length;i++) all[i].classList.remove("on");
-  d.classList.add("on"); state.theme=d.getAttribute("data-t");
+  d.classList.add("on"); state.theme=d.getAttribute("data-t"); state.answers=null;
 });
 
-el("go").addEventListener("click",function(){
+function startPick(){
   state.pool=shuffle(CARDS.slice()).slice(0,12);
   state.picked=[];
   var box=el("cards"); box.innerHTML="";
@@ -146,7 +191,7 @@ el("go").addEventListener("click",function(){
   }
   el("count").textContent="0 / 3";
   show("pick");
-});
+}
 
 el("cards").addEventListener("click",function(e){
   var d=e.target;
@@ -183,6 +228,11 @@ function renderResult(draw,theme,question,label,daily){
   h+="<div class=\"tag\">"+esc(label?label:t.label)+"</div>";
   if(question) h+="<p class=\"lead\">Votre question : « "+esc(question)+" »</p>";
   h+="<p class=\"lead\">"+t.intro+"</p>";
+  if(state.answers && state.answers.length===3){
+    h+='<p class="lead"><b>Votre situation :</b> '+esc(state.answers.join(" ; "))+".</p>";
+    var lc=LECON[theme] ? LECON[theme][state.answers[2]] : "";
+    if(lc) h+='<p class="lead">'+esc(lc)+'</p>';
+  }
   h+="<div class=\"res-cards\">";
   for(var i=0;i<3;i++){
     var c=draw[i].c, r=draw[i].rev;
