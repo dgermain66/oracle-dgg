@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1029">
+<title>Oracle DGG — Tirage de cartes gratuit</title>
+<style>
+:root{--gold:#d9a35b;--gold2:#f5d49a;--ink:#f3e8d2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:radial-gradient(1200px 800px at 50% -10%,#3a2358 0%,#1a1029 45%,#0c0714 100%);min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+header{text-align:center;padding:10px 0 4px}
+.logo{letter-spacing:6px;font-size:12px;color:var(--gold);text-transform:uppercase}
+h1{font-size:34px;margin:6px 0 2px;color:var(--gold2);letter-spacing:1px;font-weight:normal}
+.sub{font-size:14px;opacity:.82;margin:0}
+h2{font-size:22px;font-weight:normal;color:var(--gold2);margin:22px 0 8px}
+p.lead{font-size:15px;line-height:1.5;opacity:.9;margin:8px 0 14px}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.theme{padding:12px 8px;border-radius:14px;border:1px solid rgba(217,163,91,.35);background:rgba(255,255,255,.04);text-align:center;cursor:pointer;font-size:16px;color:var(--ink)}
+.theme.on{border-color:var(--gold);background:rgba(217,163,91,.2);color:#fff}
+textarea{width:100%;min-height:66px;border-radius:14px;border:1px solid rgba(217,163,91,.35);background:rgba(0,0,0,.25);color:var(--ink);font-family:inherit;font-size:16px;padding:12px;resize:vertical;margin-top:10px}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;border:1px solid rgba(217,163,91,.55);background:rgba(217,163,91,.1);color:var(--ink);font-family:inherit;font-size:17px;cursor:pointer;margin-top:12px}
+.btn.primary{background:linear-gradient(180deg,#e7b96b,#c48f45);color:#23140a;font-weight:bold;border:0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.cb{aspect-ratio:2/3;border-radius:10px;border:1px solid var(--gold);background:repeating-linear-gradient(45deg,#2b1847,#2b1847 6px,#241338 6px,#241338 12px);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px;cursor:pointer;transition:.2s;user-select:none}
+.cb:active,.cb:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(217,163,91,.3)}
+.cb.gone{opacity:.12;pointer-events:none}
+.count{text-align:center;margin-top:12px;color:var(--gold);font-size:15px;letter-spacing:1px}
+.res-cards{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}
+.rc{flex:1;max-width:170px;border-radius:12px;border:1px solid var(--gold);background:rgba(255,255,255,.05);padding:10px 6px;text-align:center}
+.rc .num{font-size:11px;letter-spacing:2px;opacity:.7}
+.rc .nm{font-size:15px;color:var(--gold2);margin-top:2px;line-height:1.2}
+.rc .or{font-size:12px;opacity:.8;margin-top:4px}
+.block{border-left:2px solid var(--gold);padding:2px 0 2px 14px;margin:16px 0}
+.block h3{margin:0 0 4px;font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
+.block .cn{font-size:19px;color:var(--gold2);margin:0}
+.block p{margin:6px 0 0;font-size:16px;line-height:1.5}
+.tag{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--gold);border:1px solid rgba(217,163,91,.5);border-radius:20px;padding:4px 12px;margin-top:14px}
+.hist{margin-top:24px;border-top:1px solid rgba(217,163,91,.25);padding-top:14px}
+.hist h3{font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin:0 0 6px}
+.hi{font-size:13px;opacity:.85;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+footer{margin-top:26px;font-size:12px;opacity:.65;line-height:1.5;text-align:center}
+.small{font-size:13px;opacity:.8}
+.linkbtn{background:none;border:0;color:var(--gold);text-decoration:underline;font-family:inherit;font-size:15px;cursor:pointer;padding:0;margin-top:14px}
+
+.q{margin:14px 0}
+.q h3{font-size:15px;letter-spacing:1px;color:var(--gold);margin:0 0 8px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:6px 0;border-radius:12px;border:1px solid rgba(217,163,91,.3);background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer}
+.opt.on{border-color:var(--gold);background:rgba(217,163,91,.25);color:#fff}
+.lbl{display:block;margin-top:16px;font-size:14px;letter-spacing:1px;color:var(--gold)}
+#dob{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(217,163,91,.35);background:rgba(0,0,0,.25);color:var(--ink);font-family:inherit;font-size:16px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">DGG • Oracle</div>
+  <h1>✦ Tiraj Gratis ✦</h1>
+  <p class="sub">Trois cartes pour regarder votre situation. Sans inscription, sans carte bancaire.</p>
+</header>
+
+<section id="home">
+  <h2>1. Sur quoi porte votre question ?</h2>
+  <div class="themes" id="themes">
+    <div class="theme" data-t="amour">♥ Amour</div>
+    <div class="theme" data-t="argent">◆ Argent &amp; travail</div>
+    <div class="theme" data-t="sante">✚ Santé</div>
+    <div class="theme on" data-t="avenir">✦ Avenir</div>
+  </div>
+  <textarea id="q" maxlength="200" placeholder="Votre question (facultatif) : ex. Est-ce que mon projet va aboutir ?"></textarea>
+  <label class="lbl" for="dob">Votre date de naissance</label>
+  <input type="date" id="dob">
+  <button class="btn primary" id="go">Continuer →</button>
+  <button class="btn" id="daily">Tirage du jour</button>
+  <div class="hist" id="hist"></div>
+</section>
+
+<section id="quiz" hidden>
+  <h2 id="qh">2. Votre situation</h2>
+  <p class="lead">Trois questions rapides : vos réponses orientent la lecture des cartes.</p>
+  <div id="qbox"></div>
+  <button class="btn primary" id="go2">Tirer mes 3 cartes</button>
+  <button class="linkbtn" id="back0">← Revenir</button>
+</section>
+
+<section id="pick" hidden>
+  <h2>3. Choisissez trois cartes</h2>
+  <p class="lead">Respirez, pensez à votre question, puis touchez les cartes qui vous attirent.</p>
+  <div class="cards" id="cards"></div>
+  <div class="count" id="count">0 / 3</div>
+  <button class="linkbtn" id="back1">← Revenir</button>
+</section>
+
+<section id="res" hidden>
+  <div id="resbody"></div>
+  <button class="btn" id="share">Partager sur WhatsApp</button>
+  <button class="btn primary" id="again">Nouveau tirage</button>
+</section>
+
+<footer>
+  Le tarot est un divertissement et un outil de réflexion : il ne prédit pas l'avenir et ne remplace ni un médecin, ni un avocat, ni un psychologue. Vos décisions restent les vôtres.
+</footer>
+</div>
+
+<script>
+(function(){
+var CARDS=[
+{n:0,name:"Le Mat",up:"Un chemin neuf s'ouvre : vous partez avec ce que vous avez, et c'est tout ce qu'il faut. Une envie de liberté vous pousse à essayer.",rev:"Le saut dans l'inconnu vous fait peur, ou vous vous emportez trop vite : regardez où vous mettez les pieds.",adv:"Dites oui à une seule nouvelle chose cette semaine."},
+{n:1,name:"Le Bateleur",up:"Vous avez les outils en main : une idée claire, un premier pas à faire, et les moyens de le faire.",rev:"Vous voulez trop à la fois, ou vous parlez sans agir. Une seule action vaut mieux que dix projets.",adv:"Faites maintenant le premier pas que vous remettez à demain."},
+{n:2,name:"La Papesse",up:"Une réponse arrive par le calme, pas par le bruit : écoutez votre intuition et ce qu'on ne vous dit pas.",rev:"Vous taisez ce qui brûle en vous, ou on vous cache une information. Demandez directement.",adv:"Prenez dix minutes de silence avant de décider."},
+{n:3,name:"L'Impératrice",up:"C'est le temps de faire grandir : un projet, un foyer, un amour. La douceur vous donne plus que la force.",rev:"Vous donnez trop et vous vous épuisez : prenez soin de vous d'abord.",adv:"Nourrissez ce que vous voulez voir grandir."},
+{n:4,name:"L'Empereur",up:"La structure vous protège : mettez de l'ordre, posez des limites, tenez votre parole.",rev:"Trop de rigidité ou trop de laisser-aller : reprenez la main sans écraser.",adv:"Écrivez vos règles une fois, et tenez-les."},
+{n:5,name:"Le Pape",up:"Un conseil extérieur, une personne d'expérience ou une règle ancienne vous éclairent.",rev:"Vous suivez une règle qui n'est plus la vôtre, ou on vous dicte votre conduite. Faites le tri.",adv:"Demandez conseil à quelqu'un qui a déjà traversé cela."},
+{n:6,name:"Les Amoureux",up:"Un choix du cœur se pose, entre deux chemins ou deux personnes. Ce que vous aimez vraiment tranche.",rev:"Vous hésitez trop, ou vous choisissez pour plaire. Écoutez votre désir, pas la peur.",adv:"Choisissez ce qui vous rend plus vivant."},
+{n:7,name:"Le Chariot",up:"L'élan est là : vous avancez, vous gagnez, la route s'ouvre à condition de tenir le volant.",rev:"Vous allez trop vite ou dans deux directions à la fois. Ralentissez et visez un seul objectif.",adv:"Fixez un objectif unique pour les sept jours."},
+{n:8,name:"La Justice",up:"La vérité se rétablit : une décision juste, un accord, une situation qui remet tout à sa place.",rev:"Une injustice vous pèse, ou une décision a été prise sans vous. Réclamez votre part.",adv:"Mettez les faits par écrit avant de trancher."},
+{n:9,name:"L'Hermite",up:"Le moment est à la retraite et à la réflexion : la réponse est dedans, prenez le temps.",rev:"Vous vous coupez trop du monde, ou vous fuyez une conversation nécessaire. Sortez de votre solitude.",adv:"Prenez une heure seul, sans téléphone."},
+{n:10,name:"La Roue de Fortune",up:"La chance tourne : un événement inattendu change la donne en votre faveur.",rev:"La roue tourne dans l'autre sens : un retard, une perte, mais cela vous replace sur le bon chemin.",adv:"Saisissez l'occasion au moment où elle passe."},
+{n:11,name:"La Force",up:"Le courage doux l'emporte : vous maîtrisez ce qui vous fait peur, avec patience.",rev:"Vous doutez de votre force, ou vous forcez les choses. La patience vous reviendra.",adv:"Affrontez la chose que vous évitez, par petites bouchées."},
+{n:12,name:"Le Pendu",up:"Une pause forcée ou choisie change votre regard : ce qui bloquait s'éclaire autrement.",rev:"Vous vous accrochez à une situation qui ne bouge plus. Lâchez ce qui ne dépend pas de vous.",adv:"Retournez le problème : regardez-le à l'envers."},
+{n:13,name:"L'Arcane sans nom",up:"Un chapitre se ferme pour de bon. La transformation est profonde, et derrière elle la vie recommence.",rev:"Vous retenez ce qui est déjà fini, et cela vous coûte. Laissez partir.",adv:"Fermez une porte pour faire de la place."},
+{n:14,name:"La Tempérance",up:"La mesure revient : mélangez les bons ingrédients, patience et douceur guérissent.",rev:"L'équilibre est rompu : trop, trop vite, ou pas assez. Reprenez un rythme tenable.",adv:"Faites une seule chose à la fois, doucement."},
+{n:15,name:"Le Diable",up:"Un attachement, une habitude ou une tentation vous tient. Nommez-le : la chaîne est plus lâche qu'elle n'y paraît.",rev:"Vous voyez enfin le piège et vous vous en libérez. La sortie est proche.",adv:"Nommez ce qui vous tient : à partir de là, il perd son pouvoir."},
+{n:16,name:"La Maison-Dieu",up:"Ce qui craquait s'écroule, et c'est une délivrance : la vérité fait place nette.",rev:"Vous retardez une rupture inévitable, ou une surprise secoue vos plans. Reconstruisez sur du solide.",adv:"Laissez tomber ce qui ne tient plus debout."},
+{n:17,name:"L'Étoile",up:"L'espoir revient : un projet se précise, une lumière vous guide après la panne.",rev:"Vous avez perdu confiance, ou un rêve vous semble trop loin. Une petite étape le rapproche.",adv:"Confiez votre projet à une personne de confiance."},
+{n:18,name:"La Lune",up:"Il y a de l'ombre dans l'histoire : une peur, un doute ou une information incomplète. Avancez prudemment, sans parier.",rev:"Le brouillard se lève, ce qui était flou devient clair. Vérifiez encore une fois.",adv:"Ne signez rien avant d'avoir vérifié les faits."},
+{n:19,name:"Le Soleil",up:"La réussite et la joie sont là : ce que vous faites est vu, apprécié, et tout devient clair.",rev:"Un nuage passe sur la fête : vous doutez de votre succès, ou il tarde un peu. Il arrive.",adv:"Montrez votre travail au grand jour."},
+{n:20,name:"Le Jugement",up:"Un appel se fait entendre : un bilan, un réveil, une décision qui change la trajectoire.",rev:"Vous entendez l'appel mais vous repoussez le moment. Il ne repassera pas dix fois.",adv:"Répondez à l'appel que vous entendez depuis longtemps."},
+{n:21,name:"Le Monde",up:"Un cycle s'achève à la perfection : le projet aboutit, la récompense est au bout.",rev:"Il manque une dernière étape pour boucler la boucle. Terminez ce que vous avez commencé.",adv:"Terminez la dernière étape avant d'en commencer une autre."}
+];
+var THEMES={
+amour:{label:"Amour et liens",intro:"Le tarot regarde ce que vous ressentez, ce que vous vivez et ce qui se prépare dans vos liens."},
+argent:{label:"Argent et travail",intro:"Le tarot regarde votre travail, votre argent et les décisions qui s'y posent."},
+sante:{label:"Santé et équilibre",intro:"Le tarot ne remplace pas un médecin : il regarde votre rythme, votre fatigue et ce qui vous aide."},
+avenir:{label:"Avenir général",intro:"Le tarot regarde où vous en êtes et la direction qui s'ouvre devant vous."}
+};
+var LABELS=["Ce qui vous amène","Là où vous êtes maintenant","Ce qui s'annonce"];
+var state={theme:"avenir",picked:[],pool:[],qa:[null,null,null],qlabel:[null,null,null],answers:null,sign:0,signName:"",answerR:""};
+var SIGNS=[{"n":"Bélier"},{"n":"Taureau"},{"n":"Gémeaux"},{"n":"Cancer"},{"n":"Lion"},{"n":"Vierge"},{"n":"Balance"},{"n":"Scorpion"},{"n":"Sagittaire"},{"n":"Capricorne"},{"n":"Verseau"},{"n":"Poissons"}];
+var SIGNQ={"0":[{"q":"Quand vous voulez quelque chose, vous…","o":["Y allez tout de suite","Attendez un signe","Demandez conseil","Laissez tomber"]},{"q":"Ce qui vous énerve le plus :","o":["Attendre","Qu'on vous freine","Qu'on vous mente","Qu'on vous oublie"]},{"q":"Sur quoi voulez-vous que les cartes répondent ?","o":[{"t":"Mon impatience","r":"Votre feu est une force : les cartes disent où le poser sans brûler ce que vous aimez."},{"t":"Ma colère","r":"La colère montre où vous avez mal : les cartes disent ce qui mérite une réponse et ce qui mérite d'être laissé."},{"t":"Mon courage","r":"Votre courage est réel : les cartes disent quel pas oser maintenant."},{"t":"Ma solitude","r":"Vous savez faire seul : les cartes disent qui laisser enfin entrer."}]}],"1":[{"q":"Qu'est-ce qui compte le plus pour vous en ce moment ?","o":["La sécurité","L'amour stable","Mon projet","Mon confort"]},{"q":"Face à un changement, vous…","o":["Attendez de voir","Vous adaptez lentement","Refusez","Vous y allez quand même"]},{"q":"Ce que vous voulez savoir :","o":[{"t":"Si ça va tenir","r":"Vous voulez savoir si ce que vous construisez va tenir : les cartes parlent de solidité."},{"t":"Si ça vaut la peine","r":"Vous demandez si l'effort en vaut la peine : les cartes montrent ce qui pousse."},{"t":"Si je dois lâcher","r":"Vous pensez à lâcher : les cartes disent ce qui est déjà fini et ce qui reste."},{"t":"Comment avancer","r":"Vous voulez avancer sans tout casser : les cartes indiquent le rythme juste."}]}],"2":[{"q":"En ce moment, vous avez…","o":["Trop de pensées","Une décision à prendre","Envie de parler","Besoin de silence"]},{"q":"Vous changez d'avis…","o":["Souvent","Parfois","Jamais","Quand on m'explique"]},{"q":"Ce qui vous tracasse :","o":[{"t":"Je tourne en rond","r":"Vous tournez en rond dans votre tête : les cartes disent par où sortir."},{"t":"Je dois choisir","r":"Deux chemins se ressemblent : les cartes éclairent le choix."},{"t":"On me comprend mal","r":"Vous parlez et l'autre entend autre chose : les cartes disent quoi dire autrement."},{"t":"J'ai besoin de mouvement","r":"Le mouvement vous manque : les cartes disent où aller bouger."}]}],"3":[{"q":"Votre cœur penche vers…","o":["Ma famille","Un souvenir","Quelqu'un","Mon foyer"]},{"q":"Quand vous êtes blessé(e), vous…","o":["Vous retirez","Pleurez","Boudez","Pardonnez vite"]},{"q":"Ce que vous voulez savoir :","o":[{"t":"Si on m'aime vraiment","r":"Vous voulez savoir si l'on vous aime vraiment : les cartes parlent de ce qui est vrai."},{"t":"Si je dois revenir","r":"Vous pensez à revenir vers quelqu'un : les cartes disent si le seuil est ouvert."},{"t":"Comment me protéger","r":"Vous voulez vous protéger : les cartes disent quelle limite poser."},{"t":"Si je peux lâcher le passé","r":"Le passé tient encore : les cartes disent ce qui peut se déposer."}]}],"4":[{"q":"Vous voulez briller…","o":["Pour être vu","Pour moi-même","Pour les miens","Je ne sais plus"]},{"q":"Vous supportez mal…","o":["Qu'on m'ignore","Qu'on me commande","Qu'on doute de moi","La routine"]},{"q":"Ce que vous voulez savoir :","o":[{"t":"Si on me reconnaît","r":"Vous voulez être reconnu(e) : les cartes disent où votre valeur est déjà vue."},{"t":"Si je mérite mieux","r":"Vous demandez si vous méritez mieux : les cartes répondent sans vous flatter."},{"t":"Comment retrouver ma fierté","r":"La fierté peut revenir : les cartes disent par où."},{"t":"Si je peux être aimé sans briller","r":"On vous aime aussi quand vous n'êtes pas au centre : les cartes le montrent."}]}],"5":[{"q":"Votre esprit est occupé par…","o":["Les détails","Le travail","Un souci","Un tri à faire"]},{"q":"Vous jugez…","o":["Vous-même d'abord","Les autres","Les faits","Rien du tout"]},{"q":"Ce qui vous préoccupe :","o":[{"t":"Je critique trop","r":"La critique vous ronge : les cartes disent ce qui mérite vraiment d'être corrigé."},{"t":"Je n'ose pas","r":"Vous voyez ce qu'il faut faire, mais vous n'osez pas : les cartes disent le premier pas."},{"t":"Je veux de l'ordre","r":"Vous voulez de l'ordre : les cartes disent par quoi commencer."},{"t":"On ne m'apprécie pas assez","r":"Vous vous donnez beaucoup : les cartes disent ce qui vous revient."}]}]};
+function signOf(m,d){var k=m*100+d;if(k>=321&&k<=419)return 0;if(k>=420&&k<=520)return 1;if(k>=521&&k<=620)return 2;if(k>=621&&k<=722)return 3;if(k>=723&&k<=822)return 4;if(k>=823&&k<=922)return 5;if(k>=923&&k<=1022)return 6;if(k>=1023&&k<=1121)return 7;if(k>=1122&&k<=1221)return 8;if(k>=1222||k<=119)return 9;if(k>=120&&k<=218)return 10;return 11;}
+
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function randInt(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;}
+function shuffleWith(arr,rng){for(var i=arr.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+function shuffle(arr){return shuffleWith(arr,function(){return randInt(1000000)/1000000;});}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+function show(id){var s=["home","quiz","pick","res"];for(var i=0;i<s.length;i++){el(s[i]).hidden=(s[i]!==id);}window.scrollTo(0,0);}
+
+
+function buildQuiz(){
+  var qs=SIGNQ[state.sign]; state.qa=[null,null,null]; state.qlabel=[null,null,null]; state.answerR="";
+  var out='';
+  for(var i=0;i<qs.length;i++){
+    out+='<div class="q"><h3>'+(i+1)+'. '+qs[i].q+'</h3>';
+    for(var j=0;j<qs[i].o.length;j++){ var op=qs[i].o[j]; var lb=(typeof op==='string')?op:op.t; out+='<button class="opt" data-i="'+i+'" data-j="'+j+'">'+lb+'</button>'; }
+    out+='</div>';
+  }
+  el("qbox").innerHTML=out;
+  el("go2").disabled=true; el("go2").style.opacity=.45;
+}
+el("qbox").addEventListener("click",function(e){
+  var b=e.target; if(!b.classList.contains("opt")) return;
+  var i=parseInt(b.getAttribute("data-i"),10), j=parseInt(b.getAttribute("data-j"),10);
+  state.qa[i]=j;
+  var op=SIGNQ[state.sign][i].o[j];
+  state.qlabel[i]=(typeof op==='string')?op:op.t;
+  if(i===2 && typeof op==='object') state.answerR=op.r;
+  var sib=el("qbox").querySelectorAll('.opt[data-i="'+i+'"]');
+  for(var k=0;k<sib.length;k++) sib[k].classList.remove("on");
+  b.classList.add("on");
+  var ok=true; for(var q=0;q<3;q++){ if(state.qa[q]===null) ok=false; }
+  if(ok){ el("go2").disabled=false; el("go2").style.opacity=1; }
+});
+el("go2").addEventListener("click",function(){
+  state.answers=state.qlabel.slice();
+  startPick();
+});
+el("back0").addEventListener("click",function(){ show("home"); });
+el("go").addEventListener("click",function(){
+  var v=el("dob").value;
+  if(!v){ alert("Entrez votre date de naissance pour continuer."); return; }
+  var pp=v.split("-"); var mm=parseInt(pp[1],10), dd=parseInt(pp[2],10);
+  state.sign=signOf(mm,dd); state.signName=SIGNS[state.sign].n;
+  buildQuiz(); el("qh").textContent="2. Votre situation — "+state.signName; show("quiz");
+});
+
+el("themes").addEventListener("click",function(e){
+  var d=e.target.closest?e.target.closest(".theme"):null; if(!d) return;
+  var all=document.querySelectorAll(".theme"); for(var i=0;i<all.length;i++) all[i].classList.remove("on");
+  d.classList.add("on"); state.theme=d.getAttribute("data-t"); state.answers=null;
+});
+
+function startPick(){
+  state.pool=shuffle(CARDS.slice()).slice(0,12);
+  state.picked=[];
+  var box=el("cards"); box.innerHTML="";
+  for(var i=0;i<12;i++){
+    var d=document.createElement("div");
+    d.className="cb"; d.textContent="✦"; d.setAttribute("data-i",i);
+    box.appendChild(d);
+  }
+  el("count").textContent="0 / 3";
+  show("pick");
+}
+
+el("cards").addEventListener("click",function(e){
+  var d=e.target;
+  if(!d.classList.contains("cb")||d.classList.contains("gone")) return;
+  var i=parseInt(d.getAttribute("data-i"),10);
+  if(state.picked.indexOf(i)>=0) return;
+  d.classList.add("gone");
+  state.picked.push(i);
+  el("count").textContent=state.picked.length+" / 3";
+  if(state.picked.length===3){
+    var draw=[];
+    for(var k=0;k<3;k++){var c=state.pool[state.picked[k]];draw.push({c:c,rev:(randInt(100)<35)});}
+    setTimeout(function(){renderResult(draw,state.theme,el("q").value.trim(),null);},350);
+  }
+});
+
+el("daily").addEventListener("click",function(){
+  var now=new Date();
+  var seed=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+  var rng=mulberry32(seed);
+  var deck=shuffleWith(CARDS.slice(),rng);
+  var draw=[]; for(var k=0;k<3;k++) draw.push({c:deck[k],rev:(rng()<0.35)});
+  var months=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  var label="Tirage du jour — "+now.getDate()+" "+months[now.getMonth()]+" "+now.getFullYear();
+  renderResult(draw,state.theme,el("q").value.trim(),label,true);
+});
+
+el("back1").addEventListener("click",function(){show("home");});
+el("again").addEventListener("click",function(){show("home");});
+
+function renderResult(draw,theme,question,label,daily){
+  var t=THEMES[theme];
+  var h="";
+  h+="<div class=\"tag\">"+esc(label?label:t.label)+"</div>";
+  if(question) h+="<p class=\"lead\">Votre question : « "+esc(question)+" »</p>";
+  h+="<p class=\"lead\">"+t.intro+"</p>";
+  if(state.answers && state.answers.length===3){
+    h+='<p class="lead"><b>Signe : '+esc(state.signName)+'</b> — <b>votre situation :</b> '+esc(state.answers.join(" ; "))+".</p>";
+    if(state.answerR) h+='<p class="lead">'+esc(state.answerR)+'</p>';
+  }
+  h+="<div class=\"res-cards\">";
+  for(var i=0;i<3;i++){
+    var c=draw[i].c, r=draw[i].rev;
+    h+="<div class=\"rc\"><div class=\"num\">"+c.n+"</div><div class=\"nm\">"+c.name+"</div><div class=\"or\">"+(r?"renversée":"à l'endroit")+"</div></div>";
+  }
+  h+="</div>";
+  for(var j=0;j<3;j++){
+    var c2=draw[j].c, r2=draw[j].rev;
+    h+="<div class=\"block\"><h3>"+LABELS[j]+"</h3><div class=\"cn\">"+c2.name+(r2?" — renversée":"")+"</div><p>"+(r2?c2.rev:c2.up)+"</p></div>";
+  }
+  var p=draw[0].c, m=draw[1].c, f=draw[2].c;
+  h+="<div class=\"block\"><h3>En résumé</h3><p>Lues ensemble, ces trois cartes racontent une histoire : "+p.name+" montre d'où vous venez, "+m.name+" ce que vous vivez en ce moment, et "+f.name+" la direction qui s'annonce. Rien n'est écrit d'avance : ces cartes éclairent, elles ne décident pas à votre place.</p></div>";
+  h+="<div class=\"block\"><h3>Le conseil des cartes</h3><p>"+f.adv+"</p></div>";
+  var num=((p.n+m.n+f.n)%9)+1;
+  h+="<p class=\"small\">Votre chiffre du jour : <b>"+num+"</b></p>";
+  el("resbody").innerHTML=h;
+  state.last=draw;
+  saveHistory(draw,theme,question);
+  show("res");
+}
+
+function saveHistory(draw,theme,question){
+  try{
+    var h=JSON.parse(localStorage.getItem("oracle_dgg_hist")||"[]");
+    var names=[]; for(var i=0;i<3;i++) names.push(draw[i].c.name+(draw[i].rev?" (r)":""));
+    h.unshift({d:new Date().toLocaleDateString("fr-FR"),q:question||"",t:theme,c:names.join(", ")});
+    h=h.slice(0,8);
+    localStorage.setItem("oracle_dgg_hist",JSON.stringify(h));
+    renderHistory();
+  }catch(e){}
+}
+
+function renderHistory(){
+  var box=el("hist"); var h=[];
+  try{h=JSON.parse(localStorage.getItem("oracle_dgg_hist")||"[]");}catch(e){}
+  if(!h.length){box.innerHTML="";return;}
+  var s="<h3>Vos derniers tirages</h3>";
+  for(var i=0;i<h.length;i++){
+    s+="<div class=\"hi\">"+h[i].d+" · "+esc(h[i].t)+" — "+esc(h[i].c)+(h[i].q?" · « "+esc(h[i].q)+" »":"")+"</div>";
+  }
+  box.innerHTML=s;
+}
+
+el("share").addEventListener("click",function(){
+  var d=state.last||[]; var names=[];
+  for(var i=0;i<d.length;i++) names.push(d[i].c.name+(d[i].rev?" (r)":""));
+  var txt="Mon tirage Oracle DGG : "+names.join(" · ")+" — Tirage gratuit : ";
+  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+});
+
+renderHistory();
+})();
+</script>
+</body>
+</html>
